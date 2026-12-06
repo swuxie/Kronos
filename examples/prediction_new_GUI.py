@@ -51,8 +51,8 @@ class StockPredictorGUI:
         self.default_config = {
             "stock_code": "600580",
             "stock_name": "卧龙电驱",
-            "data_dir": r"D:\lianghuajiaoyi\Kronos\examples\data",
-            "output_dir": r"D:\lianghuajiaoyi\Kronos\examples\yuce",
+            "data_dir": r"./data",
+            "output_dir": r"./yuce",
             "pred_days": 60,
             "history_years": 1
         }
