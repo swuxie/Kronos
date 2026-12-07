@@ -1345,6 +1345,31 @@ def main():
 
     print(f"\n💡 提示：综合版模型已整合多维度市场环境分析因子")
 
+def test_ak_share():
+    # 尝试 1：东方财富接口
+    try:
+        df = ak.stock_zh_a_hist(
+            symbol="000001", period="daily",
+            start_date="20240101", end_date="20241231", adjust="",
+        )
+        print("东方财富接口 OK:")
+        print(df.head())
+    except Exception as e:
+        print(f"东方财富接口失败: {type(e).__name__}: {e}")
+
+    print("-" * 60)
+
+    # 尝试 2：新浪财经接口
+    try:
+        df = ak.stock_zh_a_daily(
+            symbol="sz000001",
+            start_date="20240101", end_date="20241231", adjust="",
+        )
+        print("新浪财经接口 OK:")
+        print(df.head())
+    except Exception as e:
+        print(f"新浪财经接口失败: {type(e).__name__}: {e}")
 
 if __name__ == "__main__":
-    main()
+    # main()
+    test_ak_share()
