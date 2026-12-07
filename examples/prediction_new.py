@@ -1349,7 +1349,7 @@ def test_ak_share():
     # 尝试 1：东方财富接口
     try:
         df = ak.stock_zh_a_hist(
-            symbol="513010", period="daily",
+            symbol="sh513010", period="daily",
             start_date="20260101", end_date="20261231", adjust="",
         )
         print("东方财富接口 OK:")
