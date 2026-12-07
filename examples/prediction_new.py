@@ -44,7 +44,7 @@ def fetch_real_stock_data(stock_code, period="daily", adjust="qfq"):
 
         # 获取股票数据
         # df = ak.stock_zh_a_hist(symbol=stock_code, period=period, adjust=adjust)
-        df = ak.fund_etf_hist_sina(symbol=stock_code)
+        df = ak.fund_etf_hist_sina(symbol="sh" + stock_code)
 
         if df is None or df.empty:
             print(f"❌ 未获取到 {stock_code} 的数据")
