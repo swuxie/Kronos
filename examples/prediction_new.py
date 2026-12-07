@@ -98,8 +98,10 @@ def get_stock_data_with_retry_all_history(stock_code="600580", retry_count=2):
     if df is not None:
         return df
     else:
-        print("⚠️ 真实数据获取失败，使用基于真实价格的模拟数据...")
-        return create_realistic_fallback_data(stock_code)
+        # print("⚠️ 真实数据获取失败，使用基于真实价格的模拟数据...")
+        # return create_realistic_fallback_data(stock_code)
+        print("⚠️ 真实数据获取失败")
+        return None
 
 
 def create_realistic_fallback_data(stock_code="600580"):
@@ -202,26 +204,40 @@ def save_all_history_stock_data(df, stock_code, save_dir):
     return False
 
 
-def get_stock_data(stock_code, data_dir):
+# def get_stock_data(stock_code, data_dir):
+#     """
+#     获取股票数据，如果数据文件不存在则从API获取真实数据
+#     """
+#     csv_file_path = os.path.join(data_dir, f"{stock_code}_stock_data.csv")
+#
+#     if os.path.exists(csv_file_path):
+#         print(f"📁 使用现有数据文件: {csv_file_path}")
+#         return True, csv_file_path
+#     else:
+#         print(f"📡 数据文件不存在，从API获取真实数据...")
+#         df = get_stock_data_with_retry_all_history(stock_code)
+#
+#         if df is not None and not df.empty:
+#             save_all_history_stock_data(df, stock_code, data_dir)
+#             return True, csv_file_path
+#         else:
+#             print(f"❌ 无法获取股票数据")
+#             return False, None
+
+def get_stock_data_real_time(stock_code, data_dir):
     """
-    获取股票数据，如果数据文件不存在则从API获取真实数据
+    获取实时股票数据
     """
     csv_file_path = os.path.join(data_dir, f"{stock_code}_stock_data.csv")
+    print(f"📡 从API获取真实数据...")
+    df = get_stock_data_with_retry_all_history(stock_code)
 
-    if os.path.exists(csv_file_path):
-        print(f"📁 使用现有数据文件: {csv_file_path}")
+    if df is not None and not df.empty:
+        save_all_history_stock_data(df, stock_code, data_dir)
         return True, csv_file_path
     else:
-        print(f"📡 数据文件不存在，从API获取真实数据...")
-        df = get_stock_data_with_retry_all_history(stock_code)
-
-        if df is not None and not df.empty:
-            save_all_history_stock_data(df, stock_code, data_dir)
-            return True, csv_file_path
-        else:
-            print(f"❌ 无法获取股票数据")
-            return False, None
-
+        print(f"❌ 无法获取股票数据")
+        return False, None
 
 def prepare_stock_data(csv_file_path, stock_code, history_years=1):
     """
@@ -1158,7 +1174,7 @@ def run_comprehensive_kronos_prediction(stock_code, stock_name, data_dir, pred_d
     try:
         # 1. 获取数据
         print("\n步骤1: 获取股票数据...")
-        success, csv_file_path = get_stock_data(stock_code, data_dir)
+        success, csv_file_path = get_stock_data_real_time(stock_code, data_dir)
         if not success:
             print("❌ 无法获取股票数据，预测终止")
             return
@@ -1306,10 +1322,10 @@ def main():
     """
     # ==================== 配置参数 ====================
     STOCK_CONFIG = {
-        "stock_code": "603288",
-        "stock_name": "海天味业",
+        "stock_code": "513010",
+        "stock_name": "hskj",
         "data_dir": r"./data",
-        "pred_days": 60,
+        "pred_days": 1,
         "output_dir": r"./yuce",
         "history_years": 1
     }
