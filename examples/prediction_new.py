@@ -43,7 +43,8 @@ def fetch_real_stock_data(stock_code, period="daily", adjust="qfq"):
         print(f"📡 正在通过AKShare获取 {stock_code} 的真实股票数据...")
 
         # 获取股票数据
-        df = ak.stock_zh_a_hist(symbol=stock_code, period=period, adjust=adjust)
+        # df = ak.stock_zh_a_hist(symbol=stock_code, period=period, adjust=adjust)
+        df = ak.fund_etf_hist_sina(symbol=stock_code)
 
         if df is None or df.empty:
             print(f"❌ 未获取到 {stock_code} 的数据")
@@ -204,40 +205,26 @@ def save_all_history_stock_data(df, stock_code, save_dir):
     return False
 
 
-# def get_stock_data(stock_code, data_dir):
-#     """
-#     获取股票数据，如果数据文件不存在则从API获取真实数据
-#     """
-#     csv_file_path = os.path.join(data_dir, f"{stock_code}_stock_data.csv")
-#
-#     if os.path.exists(csv_file_path):
-#         print(f"📁 使用现有数据文件: {csv_file_path}")
-#         return True, csv_file_path
-#     else:
-#         print(f"📡 数据文件不存在，从API获取真实数据...")
-#         df = get_stock_data_with_retry_all_history(stock_code)
-#
-#         if df is not None and not df.empty:
-#             save_all_history_stock_data(df, stock_code, data_dir)
-#             return True, csv_file_path
-#         else:
-#             print(f"❌ 无法获取股票数据")
-#             return False, None
-
-def get_stock_data_real_time(stock_code, data_dir):
+def get_stock_data(stock_code, data_dir):
     """
-    获取实时股票数据
+    获取股票数据，如果数据文件不存在则从API获取真实数据
     """
     csv_file_path = os.path.join(data_dir, f"{stock_code}_stock_data.csv")
-    print(f"📡 从API获取真实数据...")
-    df = get_stock_data_with_retry_all_history(stock_code)
 
-    if df is not None and not df.empty:
-        save_all_history_stock_data(df, stock_code, data_dir)
+    if os.path.exists(csv_file_path):
+        print(f"📁 使用现有数据文件: {csv_file_path}")
         return True, csv_file_path
     else:
-        print(f"❌ 无法获取股票数据")
-        return False, None
+        print(f"📡 数据文件不存在，从API获取真实数据...")
+        df = get_stock_data_with_retry_all_history(stock_code)
+
+        if df is not None and not df.empty:
+            save_all_history_stock_data(df, stock_code, data_dir)
+            return True, csv_file_path
+        else:
+            print(f"❌ 无法获取股票数据")
+            return False, None
+
 
 def prepare_stock_data(csv_file_path, stock_code, history_years=1):
     """
@@ -1174,7 +1161,7 @@ def run_comprehensive_kronos_prediction(stock_code, stock_name, data_dir, pred_d
     try:
         # 1. 获取数据
         print("\n步骤1: 获取股票数据...")
-        success, csv_file_path = get_stock_data_real_time(stock_code, data_dir)
+        success, csv_file_path = get_stock_data(stock_code, data_dir)
         if not success:
             print("❌ 无法获取股票数据，预测终止")
             return
@@ -1345,31 +1332,6 @@ def main():
 
     print(f"\n💡 提示：综合版模型已整合多维度市场环境分析因子")
 
-def test_ak_share():
-    # 尝试 1：东方财富接口
-    try:
-        df = ak.stock_zh_a_hist(
-            symbol="sh513010", period="daily",
-            start_date="20260101", end_date="20261231", adjust="",
-        )
-        print("东方财富接口 OK:")
-        print(df.head())
-    except Exception as e:
-        print(f"东方财富接口失败: {type(e).__name__}: {e}")
-
-    print("-" * 60)
-
-    # 尝试 2：新浪财经接口
-    try:
-        df = ak.stock_zh_a_daily(
-            symbol="sh513010",
-            start_date="20260101", end_date="20261231", adjust="",
-        )
-        print("新浪财经接口 OK:")
-        print(df.head())
-    except Exception as e:
-        print(f"新浪财经接口失败: {type(e).__name__}: {e}")
 
 if __name__ == "__main__":
-    # main()
-    test_ak_share()
+    main()
