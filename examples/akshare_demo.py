@@ -2,6 +2,60 @@ import akshare as ak
 import pandas as pd
 import os
 from datetime import datetime
+
+
+def fetch_real_stock_data(stock_code, period="daily", adjust="qfq"):
+    """
+    使用AKShare获取真实股票数据
+    """
+    try:
+        print(f"📡 正在通过AKShare获取 {stock_code} 的真实股票数据...")
+
+        # 获取股票数据
+        # df = ak.stock_zh_a_hist(symbol=stock_code, period=period, adjust=adjust)
+        df = ak.fund_etf_hist_sina(symbol="sh" + stock_code)
+
+        if df is None or df.empty:
+            print(f"❌ 未获取到 {stock_code} 的数据")
+            return None
+
+        # 重命名列以统一格式
+        column_mapping = {
+            '日期': 'timestamps',
+            '开盘': 'open',
+            '收盘': 'close',
+            '最高': 'high',
+            '最低': 'low',
+            '成交量': 'volume',
+            '成交额': 'amount',
+            '振幅': 'amplitude',
+            '涨跌幅': 'pct_chg',
+            '涨跌额': 'change_amount',
+            '换手率': 'turnover'
+        }
+
+        # 只映射存在的列
+        actual_mapping = {k: v for k, v in column_mapping.items() if k in df.columns}
+        df = df.rename(columns=actual_mapping)
+
+        # 确保时间戳格式正确
+        df['timestamps'] = pd.to_datetime(df['date'])
+        df = df.sort_values('timestamps').reset_index(drop=True)
+
+        # 添加股票代码列
+        df['stock_code'] = stock_code
+
+        print(f"✅ 成功获取 {len(df)} 条真实数据")
+        # print(f"📈 最新收盘价: {df['close'].iloc[-1]:.2f}元, 涨跌幅: {df['pct_chg'].iloc[-1]:.2f}%")
+        print(f"📅 时间范围: {df['timestamps'].min()} 到 {df['timestamps'].max()}")
+
+        return df
+
+    except Exception as e:
+        print(f"❌ AKShare数据获取失败: {e}")
+        return None
+
+
 def main():
     # sh513010 hskj
     # sh562500 jqr
@@ -114,5 +168,22 @@ def main():
         print("两个数据源均未获取到有效数据！")
 
 
+def save_all_history_stock_data(df, stock_code, save_dir):
+    """
+    保存股票数据到指定目录
+    """
+    if df is not None and not df.empty:
+        os.makedirs(save_dir, exist_ok=True)
+        csv_file = os.path.join(save_dir, f"{stock_code}_stock_data.csv")
+        df_reset = df.reset_index()
+        df_reset.to_csv(csv_file, encoding='utf-8-sig', index=False)
+        print(f"📁 股票数据已保存: {csv_file}")
+        return True
+    return False
+
+
 if __name__ == "__main__":
-    main()
+    df = fetch_real_stock_data("513010")
+    if df is not None and not df.empty:
+        save_all_history_stock_data(df, "513010", "./data")
+    # main()
