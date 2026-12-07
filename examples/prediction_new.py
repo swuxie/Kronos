@@ -1309,7 +1309,7 @@ def main():
     """
     # ==================== 配置参数 ====================
     STOCK_CONFIG = {
-        "stock_code": "562500",
+        "stock_code": "513010",
         "stock_name": "hskj",
         "data_dir": r"./data",
         "pred_days": 7,
