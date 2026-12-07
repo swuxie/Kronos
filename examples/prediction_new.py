@@ -1312,9 +1312,9 @@ def main():
         "stock_code": "562500",
         "stock_name": "hskj",
         "data_dir": r"./data",
-        "pred_days": 1,
+        "pred_days": 7,
         "output_dir": r"./yuce",
-        "history_years": 1
+        "history_years": 5
     }
 
     print("🤖 综合版Kronos模型股票价格预测系统")
