@@ -1363,7 +1363,7 @@ def test_ak_share():
     try:
         df = ak.stock_zh_a_daily(
             symbol="sh513010",
-            start_date="20240101", end_date="20241231", adjust="",
+            start_date="20260101", end_date="20261231", adjust="",
         )
         print("新浪财经接口 OK:")
         print(df.head())
