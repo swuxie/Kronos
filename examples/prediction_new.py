@@ -1349,8 +1349,8 @@ def test_ak_share():
     # 尝试 1：东方财富接口
     try:
         df = ak.stock_zh_a_hist(
-            symbol="000001", period="daily",
-            start_date="20240101", end_date="20241231", adjust="",
+            symbol="513010", period="daily",
+            start_date="20260101", end_date="20261231", adjust="",
         )
         print("东方财富接口 OK:")
         print(df.head())
@@ -1362,7 +1362,7 @@ def test_ak_share():
     # 尝试 2：新浪财经接口
     try:
         df = ak.stock_zh_a_daily(
-            symbol="sz000001",
+            symbol="sh513010",
             start_date="20240101", end_date="20241231", adjust="",
         )
         print("新浪财经接口 OK:")
