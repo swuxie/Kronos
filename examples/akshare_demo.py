@@ -63,9 +63,9 @@ def main():
     # ==============================
     # 基本参数
     # ==============================
-    symbol = "513010"
-    start_date = "20260101"
-    end_date = "20261231"
+    symbol = "562500"
+    start_date = "20261201"
+    end_date = "20261207"
 
     # CSV 保存目录
     save_dir = "./data"
@@ -183,7 +183,9 @@ def save_all_history_stock_data(df, stock_code, save_dir):
 
 
 if __name__ == "__main__":
-    df = fetch_real_stock_data("513010")
+    # sh513010 hskj
+    # sh562500 jqr
+    df = fetch_real_stock_data("562500")
     if df is not None and not df.empty:
-        save_all_history_stock_data(df, "513010", "./data")
+        save_all_history_stock_data(df, "562500", "./data")
     # main()
