@@ -304,7 +304,7 @@ def calculate_prediction_parameters(df, target_days=60):
 
     # 确保参数在合理范围内
     lookback = max(100, min(lookback, 400))
-    pred_len = max(20, min(pred_len, 120))
+    pred_len = max(5, min(pred_len, 120))
 
     print(f"📊 参数计算:")
     print(f"  目标预测天数: {target_days} 天（自然日）")
@@ -1326,9 +1326,9 @@ def main():
         "stock_code": stock_code,
         "stock_name": stock_name,
         "data_dir": r"./data",
-        "pred_days": 3,
+        "pred_days": 5,
         "output_dir": r"./yuce",
-        "history_years": 3
+        "history_years": 5
     }
 
     print("🤖 综合版Kronos模型股票价格预测系统")
