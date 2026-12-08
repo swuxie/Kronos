@@ -923,11 +923,11 @@ def plot_comprehensive_prediction(
     }
 
     # 创建综合图表
-    fig = plt.figure(figsize=(18, 14))
+    fig = plt.figure(figsize=(12, 8), dpi=100)
     gs = plt.GridSpec(4, 3, figure=fig, height_ratios=[2, 1, 1, 1])
 
     # 1. 主价格图表
-    ax1 = fig.add_subplot(gs[0, :])
+    ax1 = fig.add_subplot(gs[:, :])
     ax1.set_facecolor(colors['background'])
 
     # # 2. 成交量图表
@@ -1249,7 +1249,7 @@ def run_comprehensive_kronos_prediction(stock_code, stock_name, data_dir, pred_d
         # 10. 可视化结果
         print("步骤9: 生成综合版可视化图表...")
         historical_df = df.loc[-lookback:].reset_index(drop=True)
-        historical_df = historical_df[-30:]
+        historical_df = historical_df[-100:]
         print(f"历史数据形状: {historical_df.shape}")
         print(historical_df.head(5))
         print(historical_df.tail(5))
