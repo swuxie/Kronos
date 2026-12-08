@@ -1170,8 +1170,8 @@ def run_comprehensive_kronos_prediction(stock_code, stock_name, data_dir, pred_d
         # 2. 加载模型和分词器
         print("\n步骤2: 加载Kronos模型和分词器...")
         try:
-            # tokenizer = KronosTokenizer.from_pretrained("NeoQuasar/Kronos-Tokenizer-base")
-            # model = Kronos.from_pretrained("NeoQuasar/Kronos-base")
+            tokenizer = KronosTokenizer.from_pretrained("NeoQuasar/Kronos-Tokenizer-base")
+            model = Kronos.from_pretrained("NeoQuasar/Kronos-base")
             print("✅ 模型加载完成 - 使用Kronos-base模型")
         except Exception as e:
             print(f"❌ 模型加载失败: {e}")
@@ -1180,8 +1180,8 @@ def run_comprehensive_kronos_prediction(stock_code, stock_name, data_dir, pred_d
 
         # 3. 实例化预测器
         print("步骤3: 初始化预测器...")
-        # predictor = KronosPredictor(model, tokenizer, device="cuda:0", max_context=512)
-        # predictor = KronosPredictor(model, tokenizer, device="cpu", max_context=512)
+        predictor = KronosPredictor(model, tokenizer, device="cuda:0", max_context=512)
+        predictor = KronosPredictor(model, tokenizer, device="cpu", max_context=512)
         print("✅ 预测器初始化完成")
 
         # 4. 准备数据
@@ -1210,27 +1210,26 @@ def run_comprehensive_kronos_prediction(stock_code, stock_name, data_dir, pred_d
         print(f"输入数据形状: {x_df.shape}")
         print(f"历史数据时间范围: {x_timestamp.iloc[0]} 到 {x_timestamp.iloc[-1]}")
         print(f"预测时间范围: {future_dates[0]} 到 {future_dates[-1]}")
-
-        print(x_df.head())
-        print(x_df.tail())
+        print(x_df.head(5))
+        print(x_df.tail(5))
 
         # 7. 执行基础预测
         print("步骤7: 执行基础价格预测...")
-        # pred_df = predictor.predict(
-        #     df=x_df,
-        #     x_timestamp=x_timestamp,
-        #     y_timestamp=pd.Series(future_dates),
-        #     pred_len=pred_len,
-        #     T=1.0,
-        #     top_p=0.9,
-        #     sample_count=1,
-        #     verbose=True
-        # )
+        pred_df = predictor.predict(
+            df=x_df,
+            x_timestamp=x_timestamp,
+            y_timestamp=pd.Series(future_dates),
+            pred_len=pred_len,
+            T=1.0,
+            top_p=0.9,
+            sample_count=1,
+            verbose=True
+        )
 
         print("✅ 基础预测完成")
+        print(f"输出数据形状: {pred_df.shape}")
         print("预测数据前5行:")
-        # print(pred_df.head())
-        # print(f"输出数据形状: {pred_df.shape}")
+        print(pred_df.head(5))
 
         # 8. 使用多维度市场因素增强预测
         # print("步骤8: 应用多维度市场因素增强预测...")
@@ -1252,12 +1251,12 @@ def run_comprehensive_kronos_prediction(stock_code, stock_name, data_dir, pred_d
         historical_df = df.loc[-lookback:].reset_index(drop=True)
         historical_df = historical_df[-30:]
         print(f"历史数据形状: {historical_df.shape}")
-        print(historical_df.head())
-        print(historical_df.tail())
+        print(historical_df.head(5))
+        print(historical_df.tail(5))
 
-        # hist_prices, base_pred_prices = plot_comprehensive_prediction(
-        #     historical_df, pred_df, future_dates, stock_code, stock_name, output_dir
-        # )
+        hist_prices, base_pred_prices = plot_comprehensive_prediction(
+            historical_df, pred_df, future_dates, stock_code, stock_name, output_dir
+        )
 
         # 11. 生成综合预测报告
         # print("步骤10: 生成综合预测报告...")
