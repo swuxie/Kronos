@@ -1318,8 +1318,7 @@ def main():
 
     args = parser.parse_args()
     # 打印所有参数
-    print("获取命令行参数:")
-    print(vars(args))
+    print(f"获取命令行参数:{vars(args)}")
     stock_code = args.stock_code
     stock_name = args.stock_name
 
