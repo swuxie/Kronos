@@ -1249,7 +1249,8 @@ def run_comprehensive_kronos_prediction(stock_code, stock_name, data_dir, pred_d
 
         # 10. 可视化结果
         print("步骤9: 生成综合版可视化图表...")
-        historical_df = df.loc[:30].reset_index(drop=True)
+        historical_df = df.loc[-lookback:].reset_index(drop=True)
+        historical_df = historical_df[-30:]
         print(f"历史数据形状: {historical_df.shape}")
         print(historical_df.head())
         print(historical_df.tail())
