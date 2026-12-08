@@ -11,6 +11,7 @@ import time
 import random
 import akshare as ak
 from typing import Dict, List, Tuple, Optional
+import argparse
 
 warnings.filterwarnings('ignore')
 
@@ -1308,13 +1309,27 @@ def main():
     主函数：综合版Kronos模型股票预测系统
     """
     # ==================== 配置参数 ====================
+    # sh513010 hskj
+    # sh562500 jqr
+    # 获取命令行参数
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--stock_code", default="513010")
+    parser.add_argument("--stock_name", default="hskj")
+
+    args = parser.parse_args()
+    # 打印所有参数
+    print("获取命令行参数:")
+    print(vars(args))
+    stock_code = args.stock_code
+    stock_name = args.stock_name
+
     STOCK_CONFIG = {
-        "stock_code": "513010",
-        "stock_name": "hskj",
+        "stock_code": stock_code,
+        "stock_name": stock_name,
         "data_dir": r"./data",
-        "pred_days": 7,
+        "pred_days": 3,
         "output_dir": r"./yuce",
-        "history_years": 5
+        "history_years": 3
     }
 
     print("🤖 综合版Kronos模型股票价格预测系统")
