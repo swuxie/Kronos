@@ -930,23 +930,23 @@ def plot_comprehensive_prediction(
     ax1 = fig.add_subplot(gs[0, :])
     ax1.set_facecolor(colors['background'])
 
-    # 2. 成交量图表
-    ax2 = fig.add_subplot(gs[1, :])
-    ax2.set_facecolor(colors['background'])
-
-    # 3. 市场分析图表
-    ax3 = fig.add_subplot(gs[2, 0])
-    ax3.set_facecolor(colors['background'])
-
-    ax4 = fig.add_subplot(gs[2, 1])
-    ax4.set_facecolor(colors['background'])
-
-    ax5 = fig.add_subplot(gs[2, 2])
-    ax5.set_facecolor(colors['background'])
-
-    # 4. 因素分析图表
-    ax6 = fig.add_subplot(gs[3, :])
-    ax6.set_facecolor(colors['background'])
+    # # 2. 成交量图表
+    # ax2 = fig.add_subplot(gs[1, :])
+    # ax2.set_facecolor(colors['background'])
+    #
+    # # 3. 市场分析图表
+    # ax3 = fig.add_subplot(gs[2, 0])
+    # ax3.set_facecolor(colors['background'])
+    #
+    # ax4 = fig.add_subplot(gs[2, 1])
+    # ax4.set_facecolor(colors['background'])
+    #
+    # ax5 = fig.add_subplot(gs[2, 2])
+    # ax5.set_facecolor(colors['background'])
+    #
+    # # 4. 因素分析图表
+    # ax6 = fig.add_subplot(gs[3, :])
+    # ax6.set_facecolor(colors['background'])
 
     # 设置背景色
     fig.patch.set_facecolor('white')
@@ -1024,117 +1024,117 @@ def plot_comprehensive_prediction(
     plt.setp(ax1.xaxis.get_majorticklabels(), rotation=45)
 
     # 2. 成交量图表
-    historical_volume = historical_df.set_index('timestamps')['volume']
-    prediction_volume = prediction_df.set_index(pd.DatetimeIndex(future_dates))['volume']
-
-    # 计算相对成交量（标准化）
-    hist_volume_norm = historical_volume / historical_volume.max()
-    if len(prediction_volume) > 0:
-        pred_volume_norm = prediction_volume / historical_volume.max()
-
-    # 绘制历史成交量
-    ax2.bar(historical_volume.index, hist_volume_norm.values,
-            alpha=0.6, color=colors['historical'], label='历史成交量')
-
-    # 绘制预测成交量
-    if len(prediction_volume) > 0:
-        ax2.bar(prediction_volume.index, pred_volume_norm.values,
-                alpha=0.6, color=colors['prediction'], label='预测成交量')
-
-    ax2.set_ylabel('相对成交量', fontsize=12, fontweight='bold')
-    ax2.legend(loc='upper left', fontsize=11)
-    ax2.grid(True, color=colors['grid'], alpha=0.7)
-    ax2.set_ylim(0, 1.2)
-
-    # 设置x轴格式
-    ax2.xaxis.set_major_formatter(plt.matplotlib.dates.DateFormatter('%Y-%m-%d'))
-    plt.setp(ax2.xaxis.get_majorticklabels(), rotation=45)
-
-    # 3. 市场分析子图
-    if enhancement_info:
-        # 因素权重饼图
-        factors = ['大盘趋势', '板块共振', '宏观环境', '美国降息', '基本面']
-        weights = [25, 25, 20, 10, 20]
-        colors_pie = [colors['historical'], colors['prediction'], colors['enhanced'], '#f39c12', '#9b59b6']
-
-        ax3.pie(weights, labels=factors, autopct='%1.0f%%', colors=colors_pie, startangle=90)
-        ax3.set_title('因素权重分配', fontweight='bold', fontsize=11)
-
-        # 因素评分柱状图
-        scores = [
-            enhancement_info['market_analysis']['overall_trend_strength'],
-            enhancement_info['sector_analysis']['resonance_score'],
-            enhancement_info['macro_analysis']['overall_macro_score'],
-            0.7 if enhancement_info['macro_analysis']['us_rate_cycle']['trend'] == '降息周期' else 0.3,
-            enhancement_info['fundamental_analysis']['fundamental_score']
-        ]
-
-        x_pos = np.arange(len(factors))
-        bars = ax4.bar(x_pos, scores, color=colors_pie, alpha=0.7)
-        ax4.set_xticks(x_pos)
-        ax4.set_xticklabels(factors, rotation=45, fontsize=9)
-        ax4.set_ylim(0, 1)
-        ax4.set_ylabel('评分', fontsize=10)
-        ax4.set_title('各因素当前评分', fontweight='bold', fontsize=11)
-        ax4.grid(True, alpha=0.3)
-
-        # 在柱状图上显示数值
-        for i, bar in enumerate(bars):
-            height = bar.get_height()
-            ax4.text(bar.get_x() + bar.get_width() / 2., height + 0.01,
-                     f'{height:.2f}', ha='center', va='bottom', fontsize=8)
-
-        # 市场状态总结
-        market_status = enhancement_info['market_analysis']['market_status']
-        sector_status = "热门" if enhancement_info['sector_analysis']['is_sector_hot'] else "一般"
-        macro_status = "有利" if enhancement_info['macro_analysis']['overall_macro_score'] > 0.6 else "不利"
-
-        summary_text = f"""市场状态总结:
-
-大盘趋势: {market_status}
-板块热度: {sector_status}
-宏观环境: {macro_status}
-美国利率: {enhancement_info['macro_analysis']['us_rate_cycle']['trend']}
-综合评分: {enhancement_info['adjustment_factor']:.3f}
-
-投资建议: {enhancement_info['fundamental_analysis']['investment_rating']}"""
-
-        ax5.text(0.1, 0.9, summary_text, transform=ax5.transAxes, fontsize=10,
-                 verticalalignment='top', linespacing=1.5)
-        ax5.set_title('市场状态总结', fontweight='bold', fontsize=11)
-        ax5.set_xticks([])
-        ax5.set_yticks([])
-        ax5.spines['top'].set_visible(False)
-        ax5.spines['right'].set_visible(False)
-        ax5.spines['bottom'].set_visible(False)
-        ax5.spines['left'].set_visible(False)
-
-        # 4. 详细因素分析
-        if 'analysis_summary' in enhancement_info:
-            summary = enhancement_info['analysis_summary']
-            drivers_text = "\n".join([f"• {driver}" for driver in summary['key_drivers']]) if summary[
-                'key_drivers'] else "• 暂无明显驱动"
-            risks_text = "\n".join([f"• {risk}" for risk in summary['main_risks']]) if summary[
-                'main_risks'] else "• 风险可控"
-
-            detail_text = f"""关键驱动因素:
-{drivers_text}
-
-主要风险提示:
-{risks_text}
-
-总体情绪: {summary['overall_sentiment']}
-建议: {summary['investment_suggestion']}"""
-
-            ax6.text(0.02, 0.95, detail_text, transform=ax6.transAxes, fontsize=9,
-                     verticalalignment='top', linespacing=1.3)
-            ax6.set_title('详细因素分析', fontweight='bold', fontsize=11)
-            ax6.set_xticks([])
-            ax6.set_yticks([])
-            ax6.spines['top'].set_visible(False)
-            ax6.spines['right'].set_visible(False)
-            ax6.spines['bottom'].set_visible(False)
-            ax6.spines['left'].set_visible(False)
+    #     historical_volume = historical_df.set_index('timestamps')['volume']
+    #     prediction_volume = prediction_df.set_index(pd.DatetimeIndex(future_dates))['volume']
+    #
+    #     # 计算相对成交量（标准化）
+    #     hist_volume_norm = historical_volume / historical_volume.max()
+    #     if len(prediction_volume) > 0:
+    #         pred_volume_norm = prediction_volume / historical_volume.max()
+    #
+    #     # 绘制历史成交量
+    #     ax2.bar(historical_volume.index, hist_volume_norm.values,
+    #             alpha=0.6, color=colors['historical'], label='历史成交量')
+    #
+    #     # 绘制预测成交量
+    #     if len(prediction_volume) > 0:
+    #         ax2.bar(prediction_volume.index, pred_volume_norm.values,
+    #                 alpha=0.6, color=colors['prediction'], label='预测成交量')
+    #
+    #     ax2.set_ylabel('相对成交量', fontsize=12, fontweight='bold')
+    #     ax2.legend(loc='upper left', fontsize=11)
+    #     ax2.grid(True, color=colors['grid'], alpha=0.7)
+    #     ax2.set_ylim(0, 1.2)
+    #
+    #     # 设置x轴格式
+    #     ax2.xaxis.set_major_formatter(plt.matplotlib.dates.DateFormatter('%Y-%m-%d'))
+    #     plt.setp(ax2.xaxis.get_majorticklabels(), rotation=45)
+    #
+    #     # 3. 市场分析子图
+    #     if enhancement_info:
+    #         # 因素权重饼图
+    #         factors = ['大盘趋势', '板块共振', '宏观环境', '美国降息', '基本面']
+    #         weights = [25, 25, 20, 10, 20]
+    #         colors_pie = [colors['historical'], colors['prediction'], colors['enhanced'], '#f39c12', '#9b59b6']
+    #
+    #         ax3.pie(weights, labels=factors, autopct='%1.0f%%', colors=colors_pie, startangle=90)
+    #         ax3.set_title('因素权重分配', fontweight='bold', fontsize=11)
+    #
+    #         # 因素评分柱状图
+    #         scores = [
+    #             enhancement_info['market_analysis']['overall_trend_strength'],
+    #             enhancement_info['sector_analysis']['resonance_score'],
+    #             enhancement_info['macro_analysis']['overall_macro_score'],
+    #             0.7 if enhancement_info['macro_analysis']['us_rate_cycle']['trend'] == '降息周期' else 0.3,
+    #             enhancement_info['fundamental_analysis']['fundamental_score']
+    #         ]
+    #
+    #         x_pos = np.arange(len(factors))
+    #         bars = ax4.bar(x_pos, scores, color=colors_pie, alpha=0.7)
+    #         ax4.set_xticks(x_pos)
+    #         ax4.set_xticklabels(factors, rotation=45, fontsize=9)
+    #         ax4.set_ylim(0, 1)
+    #         ax4.set_ylabel('评分', fontsize=10)
+    #         ax4.set_title('各因素当前评分', fontweight='bold', fontsize=11)
+    #         ax4.grid(True, alpha=0.3)
+    #
+    #         # 在柱状图上显示数值
+    #         for i, bar in enumerate(bars):
+    #             height = bar.get_height()
+    #             ax4.text(bar.get_x() + bar.get_width() / 2., height + 0.01,
+    #                      f'{height:.2f}', ha='center', va='bottom', fontsize=8)
+    #
+    #         # 市场状态总结
+    #         market_status = enhancement_info['market_analysis']['market_status']
+    #         sector_status = "热门" if enhancement_info['sector_analysis']['is_sector_hot'] else "一般"
+    #         macro_status = "有利" if enhancement_info['macro_analysis']['overall_macro_score'] > 0.6 else "不利"
+    #
+    #         summary_text = f"""市场状态总结:
+    #
+    # 大盘趋势: {market_status}
+    # 板块热度: {sector_status}
+    # 宏观环境: {macro_status}
+    # 美国利率: {enhancement_info['macro_analysis']['us_rate_cycle']['trend']}
+    # 综合评分: {enhancement_info['adjustment_factor']:.3f}
+    #
+    # 投资建议: {enhancement_info['fundamental_analysis']['investment_rating']}"""
+    #
+    #         ax5.text(0.1, 0.9, summary_text, transform=ax5.transAxes, fontsize=10,
+    #                  verticalalignment='top', linespacing=1.5)
+    #         ax5.set_title('市场状态总结', fontweight='bold', fontsize=11)
+    #         ax5.set_xticks([])
+    #         ax5.set_yticks([])
+    #         ax5.spines['top'].set_visible(False)
+    #         ax5.spines['right'].set_visible(False)
+    #         ax5.spines['bottom'].set_visible(False)
+    #         ax5.spines['left'].set_visible(False)
+    #
+    #         # 4. 详细因素分析
+    #         if 'analysis_summary' in enhancement_info:
+    #             summary = enhancement_info['analysis_summary']
+    #             drivers_text = "\n".join([f"• {driver}" for driver in summary['key_drivers']]) if summary[
+    #                 'key_drivers'] else "• 暂无明显驱动"
+    #             risks_text = "\n".join([f"• {risk}" for risk in summary['main_risks']]) if summary[
+    #                 'main_risks'] else "• 风险可控"
+    #
+    #             detail_text = f"""关键驱动因素:
+    # {drivers_text}
+    #
+    # 主要风险提示:
+    # {risks_text}
+    #
+    # 总体情绪: {summary['overall_sentiment']}
+    # 建议: {summary['investment_suggestion']}"""
+    #
+    #             ax6.text(0.02, 0.95, detail_text, transform=ax6.transAxes, fontsize=9,
+    #                      verticalalignment='top', linespacing=1.3)
+    #             ax6.set_title('详细因素分析', fontweight='bold', fontsize=11)
+    #             ax6.set_xticks([])
+    #             ax6.set_yticks([])
+    #             ax6.spines['top'].set_visible(False)
+    #             ax6.spines['right'].set_visible(False)
+    #             ax6.spines['bottom'].set_visible(False)
+    #             ax6.spines['left'].set_visible(False)
 
     plt.tight_layout()
 
@@ -1181,7 +1181,7 @@ def run_comprehensive_kronos_prediction(stock_code, stock_name, data_dir, pred_d
         # 3. 实例化预测器
         print("步骤3: 初始化预测器...")
         # predictor = KronosPredictor(model, tokenizer, device="cuda:0", max_context=512)
-        predictor = KronosPredictor(model, tokenizer, device="cpu", max_context=512)
+        # predictor = KronosPredictor(model, tokenizer, device="cpu", max_context=512)
         print("✅ 预测器初始化完成")
 
         # 4. 准备数据
@@ -1211,89 +1211,96 @@ def run_comprehensive_kronos_prediction(stock_code, stock_name, data_dir, pred_d
         print(f"历史数据时间范围: {x_timestamp.iloc[0]} 到 {x_timestamp.iloc[-1]}")
         print(f"预测时间范围: {future_dates[0]} 到 {future_dates[-1]}")
 
+        print(x_df.head())
+        print(x_df.tail())
+
         # 7. 执行基础预测
         print("步骤7: 执行基础价格预测...")
-        pred_df = predictor.predict(
-            df=x_df,
-            x_timestamp=x_timestamp,
-            y_timestamp=pd.Series(future_dates),
-            pred_len=pred_len,
-            T=1.0,
-            top_p=0.9,
-            sample_count=1,
-            verbose=True
-        )
+        # pred_df = predictor.predict(
+        #     df=x_df,
+        #     x_timestamp=x_timestamp,
+        #     y_timestamp=pd.Series(future_dates),
+        #     pred_len=pred_len,
+        #     T=1.0,
+        #     top_p=0.9,
+        #     sample_count=1,
+        #     verbose=True
+        # )
 
         print("✅ 基础预测完成")
         print("预测数据前5行:")
-        print(pred_df.head())
+        # print(pred_df.head())
+        # print(f"输出数据形状: {pred_df.shape}")
 
         # 8. 使用多维度市场因素增强预测
-        print("步骤8: 应用多维度市场因素增强预测...")
-        enhanced_pred_df, enhancement_info = enhance_prediction_with_market_factors(
-            df.loc[-lookback:].reset_index(drop=True),
-            pred_df,
-            stock_code,
-            market_analyzer
-        )
-
-        # 将增强预测结果添加到信息中
-        enhancement_info['enhanced_prediction'] = enhanced_pred_df
+        # print("步骤8: 应用多维度市场因素增强预测...")
+        # enhanced_pred_df, enhancement_info = enhance_prediction_with_market_factors(
+        #     df.loc[-lookback:].reset_index(drop=True),
+        #     pred_df,
+        #     stock_code,
+        #     market_analyzer
+        # )
+        #
+        # # 将增强预测结果添加到信息中
+        # enhancement_info['enhanced_prediction'] = enhanced_pred_df
 
         # 9. 创建综合市场分析报告
-        market_report = create_comprehensive_market_report(enhancement_info, output_dir, stock_code)
+        # market_report = create_comprehensive_market_report(enhancement_info, output_dir, stock_code)
 
         # 10. 可视化结果
         print("步骤9: 生成综合版可视化图表...")
         historical_df = df.loc[-lookback:].reset_index(drop=True)
-        hist_prices, base_pred_prices = plot_comprehensive_prediction(
-            historical_df, pred_df, future_dates, stock_code, stock_name, output_dir, enhancement_info
-        )
+        print(historical_df.head())
+        print(historical_df.tail())
+
+        # hist_prices, base_pred_prices = plot_comprehensive_prediction(
+        #     historical_df, pred_df, future_dates, stock_code, stock_name, output_dir
+        # )
 
         # 11. 生成综合预测报告
-        print("步骤10: 生成综合预测报告...")
-        if len(enhanced_pred_df) > 0:
-            current_price = hist_prices.iloc[-1]
-            base_predicted_price = base_pred_prices.iloc[-1] if len(base_pred_prices) > 0 else current_price
-            enhanced_predicted_price = enhanced_pred_df.set_index(pd.DatetimeIndex(future_dates))['close'].iloc[-1]
-
-            base_change_pct = (base_predicted_price / current_price - 1) * 100
-            enhanced_change_pct = (enhanced_predicted_price / current_price - 1) * 100
-
-            print(f"\n📈 综合版Kronos模型预测报告")
-            print("=" * 70)
-            print(f"股票: {stock_name}({stock_code})")
-            print(f"当前价格: {current_price:.2f} 元")
-            print(f"基础预测价格: {base_predicted_price:.2f} 元 ({base_change_pct:+.2f}%)")
-            print(f"增强预测价格: {enhanced_predicted_price:.2f} 元 ({enhanced_change_pct:+.2f}%)")
-            print(f"市场因素调整因子: {enhancement_info['adjustment_factor']:.4f}")
-            print(f"大盘状态: {enhancement_info['market_analysis']['market_status']}")
-            print(
-                f"板块共振: {enhancement_info['sector_analysis']['main_sector']['sector']} (分数: {enhancement_info['sector_analysis']['resonance_score']:.2f})")
-            print(f"宏观环境: 美国{enhancement_info['macro_analysis']['us_rate_cycle']['trend']}")
-            print(f"公司评级: {enhancement_info['fundamental_analysis']['investment_rating']}")
-            print(f"预测期间: {pred_len} 个交易日")
-
-            # 输出关键因素
-            print(f"\n🔑 关键影响因素:")
-            for driver in enhancement_info['analysis_summary']['key_drivers']:
-                print(f"  ✅ {driver}")
-            for risk in enhancement_info['analysis_summary']['main_risks']:
-                print(f"  ⚠️  {risk}")
-            print(f"  💡 投资建议: {enhancement_info['analysis_summary']['investment_suggestion']}")
-
-            # 保存详细预测数据
-            prediction_details = pd.DataFrame({
-                '日期': future_dates,
-                '基础预测收盘价': base_pred_prices.values if len(base_pred_prices) > 0 else [current_price] * len(
-                    future_dates),
-                '增强预测收盘价': enhanced_pred_df['close'].values,
-                '预测成交量': enhanced_pred_df['volume'].values
-            })
-
-            prediction_file = os.path.join(output_dir, f'{stock_code}_comprehensive_predictions.csv')
-            prediction_details.to_csv(prediction_file, index=False, encoding='utf-8-sig')
-            print(f"💾 详细预测数据已保存: {prediction_file}")
+        # print("步骤10: 生成综合预测报告...")
+        # if len(enhanced_pred_df) > 0:
+        #     current_price = hist_prices.iloc[-1]
+        #     base_predicted_price = base_pred_prices.iloc[-1] if len(base_pred_prices) > 0 else current_price
+        #     enhanced_predicted_price = enhanced_pred_df.set_index(pd.DatetimeIndex(future_dates))['close'].iloc[-1]
+        #
+        #     base_change_pct = (base_predicted_price / current_price - 1) * 100
+        #     enhanced_change_pct = (enhanced_predicted_price / current_price - 1) * 100
+        #
+        #     print(f"\n📈 综合版Kronos模型预测报告")
+        #     print("=" * 70)
+        #     print(f"股票: {stock_name}({stock_code})")
+        #     print(f"当前价格: {current_price:.2f} 元")
+        #     print(f"基础预测价格: {base_predicted_price:.2f} 元 ({base_change_pct:+.2f}%)")
+        #     print(f"增强预测价格: {enhanced_predicted_price:.2f} 元 ({enhanced_change_pct:+.2f}%)")
+        #     print(f"市场因素调整因子: {enhancement_info['adjustment_factor']:.4f}")
+        #     print(f"大盘状态: {enhancement_info['market_analysis']['market_status']}")
+        #     print(
+        #         f"板块共振: {enhancement_info['sector_analysis']['main_sector']['sector']} (分数: {enhancement_info['sector_analysis']['resonance_score']:.2f})")
+        #     print(f"宏观环境: 美国{enhancement_info['macro_analysis']['us_rate_cycle']['trend']}")
+        #     print(f"公司评级: {enhancement_info['fundamental_analysis']['investment_rating']}")
+        #     print(f"预测期间: {pred_len} 个交易日")
+        #
+        #     # 输出关键因素
+        #     print(f"\n🔑 关键影响因素:")
+        #     for driver in enhancement_info['analysis_summary']['key_drivers']:
+        #         print(f"  ✅ {driver}")
+        #     for risk in enhancement_info['analysis_summary']['main_risks']:
+        #         print(f"  ⚠️  {risk}")
+        #     print(f"  💡 投资建议: {enhancement_info['analysis_summary']['investment_suggestion']}")
+        #
+        #     # 保存详细预测数据
+        #     prediction_details = pd.DataFrame({
+        #         '日期': future_dates,
+        #         '基础预测收盘价': base_pred_prices.values if len(base_pred_prices) > 0 else [current_price] * len(
+        #             future_dates),
+        #         '增强预测收盘价': enhanced_pred_df['close'].values,
+        #         '预测成交量': enhanced_pred_df['volume'].values
+        #     })
+        #
+        #     prediction_file = os.path.join(output_dir, f'{stock_code}_comprehensive_predictions.csv')
+        #     prediction_details.to_csv(prediction_file, index=False, encoding='utf-8-sig')
+        #     print(f"💾 详细预测数据已保存: {prediction_file}")
 
         print(f"\n🎉 {stock_name}({stock_code}) 综合版Kronos模型预测完成!")
 
