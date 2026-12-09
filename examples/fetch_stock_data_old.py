@@ -597,7 +597,7 @@ def main_all_history(stock_code="002354"):
     主函数：获取并保存股票全历史数据
     """
     # 设置保存目录
-    save_directory = "D:/lianghuajiaoyi/Kronos/examples/data"
+    save_directory = "./stock_data_old"
 
     print("=" * 60)
     print(f"开始获取股票 {stock_code} 的全部历史数据")
@@ -647,7 +647,7 @@ if __name__ == "__main__":
     """
 
     # ==================== 在这里修改参数 ====================
-    TARGET_STOCK_CODE = "300418"  # 股票代码
+    TARGET_STOCK_CODE = "562500"  # 股票代码
     # =====================================================
 
     print("股票全历史数据获取工具")
