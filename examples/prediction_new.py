@@ -304,7 +304,7 @@ def calculate_prediction_parameters(df, target_days=60):
 
     # 确保参数在合理范围内
     lookback = max(100, min(lookback, 400))
-    pred_len = max(5, min(pred_len, 120))
+    pred_len = max(48, min(pred_len, 120))
 
     print(f"📊 参数计算:")
     print(f"  目标预测天数: {target_days} 天（自然日）")
@@ -1334,7 +1334,7 @@ def main():
         "stock_code": stock_code,
         "stock_name": stock_name,
         "data_dir": r"./data",
-        "pred_days": 80,
+        "pred_days": 48,
         "output_dir": r"./yuce",
         "history_years": 3
     }
