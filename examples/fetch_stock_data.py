@@ -1,7 +1,6 @@
 import os
 import time
 import baostock as bs
-import tushare as ts
 import pandas as pd
 from pathlib import Path
 from datetime import datetime, timedelta
@@ -12,9 +11,9 @@ from dateutil.relativedelta import relativedelta
 # ==================================================
 print("\n========== 参数配置 ==========")
 # stock code
-STOCK_CODE = '562500'
+STOCK_CODE = '513010'
 # stock name
-STOCK_NAME = 'jqr'
+STOCK_NAME = 'hskj'
 # baostock
 CODE_BS = "sh." + STOCK_CODE
 # tushare
