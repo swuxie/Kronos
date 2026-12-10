@@ -1321,8 +1321,8 @@ def main():
     # sh562500 jqr
     # 获取命令行参数
     parser = argparse.ArgumentParser()
-    parser.add_argument("--stock_code", default="513010")
-    parser.add_argument("--stock_name", default="hskj")
+    parser.add_argument("--stock_code", default="562500")
+    parser.add_argument("--stock_name", default="jqr")
 
     args = parser.parse_args()
     # 打印所有参数
@@ -1334,9 +1334,9 @@ def main():
         "stock_code": stock_code,
         "stock_name": stock_name,
         "data_dir": r"./data",
-        "pred_days": 5,
+        "pred_days": 80,
         "output_dir": r"./yuce",
-        "history_years": 5
+        "history_years": 3
     }
 
     print("🤖 综合版Kronos模型股票价格预测系统")
